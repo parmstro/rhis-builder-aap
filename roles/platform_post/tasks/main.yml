@@ -60,6 +60,10 @@
 - name: "Add AAP schedules"
   ansible.builtin.include_tasks: "add_aap_schedules.yml"
 
+# Configure EDA Controller
+- name: "Configure EDA"
+  ansible.builtin.include_tasks: "add_eda_configuration.yml"
+
 # Run the pipeline
 # - name: "Run Test Jobs"
 #   ansible.builtin.include_tasks: "launch_test_jobs.yml"

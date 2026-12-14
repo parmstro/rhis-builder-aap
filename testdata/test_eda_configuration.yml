@@ -1,0 +1,49 @@
+---
+# Test data for EDA configuration tasks
+# Usage: ansible-playbook run_role_task.yml \
+#        -e role_name=platform_post -e task_name=add_eda_configuration \
+#        -e vars_path=testdata/test_eda_configuration.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - EDA Controller must be deployed (part of AAP 2.6+)
+#   - A default decision environment must exist
+#
+# Test scenarios:
+#   1. Creates an EDA credential (controller token)
+#   2. Creates an EDA project pointing at a test git URL
+#   3. Creates an EDA rulebook activation
+#
+# Verify:
+#   - EDA Controller UI shows the credential, project, and rulebook activation
+#   - Rulebook activation is in "Running" state
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+eda_credentials:
+  - name: "Test EDA Controller Token"
+    description: "Test token for EDA integration testing"
+    credential_type_id: 1
+
+eda_projects:
+  - name: "test-eda-project"
+    description: "Test EDA project for integration testing"
+    url: "https://github.com/example/rhis-builder-day-2-ops.git"
+    scm_branch: "main"
+
+eda_activations:
+  - name: "TestErrataWebhook"
+    description: "Test rulebook activation for integration testing"
+    project: "test-eda-project"
+    rulebook: "errata_threshold_webhook.yml"
+    decision_environment: "Default Decision Environment"
+    eda_credential: "Test EDA Controller Token"
+    restart_policy: "on-failure"
+    enabled: false
+    extra_var:
+      eda_webhook_port: 5001
+      eda_target_workflow: "TestWorkflow"
+      eda_target_organization: "Default"

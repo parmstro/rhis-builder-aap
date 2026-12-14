@@ -1,0 +1,24 @@
+---
+# Configure EDA Controller: credentials, projects, and rulebook activations
+
+- name: "Configure EDA credentials"
+  when: eda_credentials is defined and (eda_credentials | length) > 0
+  ansible.builtin.include_tasks: "ensure_eda_credential.yml"
+  loop: "{{ eda_credentials }}"
+  loop_control:
+    loop_var: eda_credential
+  no_log: true
+
+- name: "Configure EDA projects"
+  when: eda_projects is defined and (eda_projects | length) > 0
+  ansible.builtin.include_tasks: "ensure_eda_project.yml"
+  loop: "{{ eda_projects }}"
+  loop_control:
+    loop_var: eda_project
+
+- name: "Configure EDA rulebook activations"
+  when: eda_activations is defined and (eda_activations | length) > 0
+  ansible.builtin.include_tasks: "ensure_eda_rulebook_activation.yml"
+  loop: "{{ eda_activations }}"
+  loop_control:
+    loop_var: eda_activation
