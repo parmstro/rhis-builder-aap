@@ -56,6 +56,10 @@
 - name: "Add AAP workflows"
   ansible.builtin.include_tasks: "add_aap_workflow_templates.yml"
 
+# Add the schedules
+- name: "Add AAP schedules"
+  ansible.builtin.include_tasks: "add_aap_schedules.yml"
+
 # Run the pipeline
 # - name: "Run Test Jobs"
 #   ansible.builtin.include_tasks: "launch_test_jobs.yml"

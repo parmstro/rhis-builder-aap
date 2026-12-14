@@ -1,0 +1,30 @@
+---
+# Test data for AAP schedule tasks
+# Usage: ansible-playbook run_role_task.yml \
+#        -e role_name=platform_post -e task_name=add_aap_schedules \
+#        -e vars_path=testdata/test_aap_schedules.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - A job template named "Demo Job Template" or equivalent must exist
+#
+# Test scenarios:
+#   1. Creates a daily schedule on an existing job template
+#   2. Run again to verify idempotency
+#
+# Verify:
+#   - AAP Controller UI > Schedules shows the new schedule
+#   - Schedule is enabled and shows correct rrule (daily at 06:00 UTC)
+#   - Next run time is displayed correctly
+
+aap_validate_certs: true
+
+aap_schedules:
+  - name: "TestDailySchedule"
+    description: "Test schedule - daily at 6AM UTC - safe to delete"
+    unified_job_template: "Demo Job Template"
+    organization: "Default"
+    rrule: "DTSTART:20261212T060000Z RRULE:FREQ=DAILY;INTERVAL=1;COUNT=3"
+    enabled: false

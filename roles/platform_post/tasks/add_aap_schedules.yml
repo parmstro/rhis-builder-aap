@@ -1,0 +1,10 @@
+---
+# This task creates the schedules
+
+- name: "Add the schedules to the controller"
+  when: aap_schedules is defined and (aap_schedules | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_schedule.yml"
+  loop: "{{ aap_schedules }}"
+  loop_control:
+    loop_var: aap_schedule
+  no_log: true

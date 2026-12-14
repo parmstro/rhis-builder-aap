@@ -1,0 +1,45 @@
+---
+# This task creates the aap schedule from the list
+#
+# rrule values are generated using the ansible.controller.schedule_rrule lookup plugin
+# https://console.redhat.com/ansible/automation-hub/repo/published/ansible/controller/content/lookup/schedule_rrule/
+#
+# Frequency (first argument): 'none', 'minute', 'hour', 'day', 'week', 'month'
+# start_date: 'YYYY-MM-DD HH:MM:SS' - when the schedule begins
+# every: int - repeat interval (e.g. every=2 with 'day' runs every 2 days)
+# timezone: string - e.g. 'UTC', 'US/Eastern', 'America/Toronto'
+# end_on: int (number of occurrences) or 'YYYY-MM-DD' (end date) - omit for no end
+# on_days: comma-separated days for 'week' frequency - e.g. 'monday,wednesday,friday'
+# month_day_number: int (1-31) for 'month' frequency - day of month to run
+# on_the: 'first monday', 'last friday', etc. for 'month' frequency
+
+- name: "Ensure schedule state {{ aap_schedule.name }}"
+  ansible.controller.schedule:
+    controller_host: "{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
+    name: "{{ aap_schedule.name }}"
+    new_name: "{{ aap_schedule.new_name | default(omit) }}"
+    description: "{{ aap_schedule.description | default(omit) }}"
+    unified_job_template: "{{ aap_schedule.unified_job_template }}"
+    organization: "{{ aap_schedule.organization | default('Default') }}"
+    rrule: "{{ aap_schedule.rrule }}"
+    enabled: "{{ aap_schedule.enabled | default(true) }}"
+    credentials: "{{ aap_schedule.credentials | default(omit) }}"
+    diff_mode: "{{ aap_schedule.diff_mode | default(omit) }}"
+    execution_environment: "{{ aap_schedule.execution_environment | default(omit) }}"
+    extra_data: "{{ aap_schedule.extra_data | default(omit) }}"
+    forks: "{{ aap_schedule.forks | default(omit) }}"
+    instance_groups: "{{ aap_schedule.instance_groups | default(omit) }}"
+    inventory: "{{ aap_schedule.inventory | default(omit) }}"
+    job_slice_count: "{{ aap_schedule.job_slice_count | default(omit) }}"
+    job_tags: "{{ aap_schedule.job_tags | default(omit) }}"
+    job_type: "{{ aap_schedule.job_type | default(omit) }}"
+    labels: "{{ aap_schedule.labels | default(omit) }}"
+    limit: "{{ aap_schedule.limit | default(omit) }}"
+    scm_branch: "{{ aap_schedule.scm_branch | default(omit) }}"
+    skip_tags: "{{ aap_schedule.skip_tags | default(omit) }}"
+    timeout: "{{ aap_schedule.timeout | default(omit) }}"
+    verbosity: "{{ aap_schedule.verbosity | default(omit) }}"
+    state: "{{ aap_schedule.state | default('present') }}"
+    validate_certs: "{{ aap_validate_certs | default(true) }}"
