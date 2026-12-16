@@ -65,6 +65,7 @@
     body:
       name: "{{ eda_activation.name }}"
       description: "{{ eda_activation.description | default('') }}"
+      organization_id: "{{ _eda_org_id }}"
       project_id: "{{ eda_activation_project_lookup.json.results[0].id }}"
       rulebook: "{{ eda_activation.rulebook }}"
       decision_environment_id: "{{ eda_activation_de_lookup.json.results[0].id }}"

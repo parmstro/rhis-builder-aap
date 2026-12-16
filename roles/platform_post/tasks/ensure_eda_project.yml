@@ -31,6 +31,7 @@
       url: "{{ eda_project.url }}"
       scm_branch: "{{ eda_project.scm_branch | default('main') }}"
       credential_id: "{{ eda_project.credential_id | default(omit) }}"
+      organization_id: "{{ _eda_org_id }}"
     status_code: [200, 201]
   register: eda_project_create_result
 
