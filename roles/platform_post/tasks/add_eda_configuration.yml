@@ -1,21 +1,6 @@
 ---
 # Configure EDA Controller: credentials, projects, and rulebook activations
-
-- name: "Resolve EDA organization ID"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/organizations/?name={{ (eda_organization | default('Default')) | urlencode }}"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Accept: "application/json"
-  register: _eda_org_lookup
-
-- name: "Store EDA organization ID"
-  ansible.builtin.set_fact:
-    _eda_org_id: "{{ _eda_org_lookup.json.results[0].id }}"
+# Uses the ansible.eda collection modules
 
 - name: "Configure EDA credentials"
   when: eda_credentials is defined and (eda_credentials | length) > 0

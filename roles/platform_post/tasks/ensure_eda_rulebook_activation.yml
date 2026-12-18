@@ -1,101 +1,19 @@
 ---
-# Create or update an EDA rulebook activation via the EDA Controller API
+# Create or update an EDA rulebook activation via ansible.eda.rulebook_activation
 
-- name: "Look up EDA project ID for {{ eda_activation.project }}"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/?name={{ eda_activation.project | urlencode }}"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
+- name: "Create or update EDA rulebook activation {{ eda_activation.name }}"
+  ansible.eda.rulebook_activation:
+    controller_host: "https://{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
     validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-  register: eda_activation_project_lookup
-
-- name: "Fail if EDA project '{{ eda_activation.project }}' not found"
-  ansible.builtin.fail:
-    msg: "EDA project '{{ eda_activation.project }}' not found. Ensure the project exists and has synced."
-  when: eda_activation_project_lookup.json.count == 0
-
-- name: "Look up decision environment ID for {{ eda_activation.decision_environment }}"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/decision-environments/?name={{ eda_activation.decision_environment | urlencode }}"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-  register: eda_activation_de_lookup
-
-- name: "Fail if decision environment '{{ eda_activation.decision_environment }}' not found"
-  ansible.builtin.fail:
-    msg: "Decision environment '{{ eda_activation.decision_environment }}' not found. Available decision environments can be listed at /api/eda/v1/decision-environments/"
-  when: eda_activation_de_lookup.json.count == 0
-
-- name: "Look up EDA credential ID for {{ eda_activation.eda_credential }}"
-  when: eda_activation.eda_credential is defined
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/eda-credentials/?name={{ eda_activation.eda_credential | urlencode }}"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-  register: eda_activation_credential_lookup
-
-- name: "Fail if EDA credential '{{ eda_activation.eda_credential }}' not found"
-  ansible.builtin.fail:
-    msg: "EDA credential '{{ eda_activation.eda_credential }}' not found."
-  when:
-    - eda_activation.eda_credential is defined
-    - eda_activation_credential_lookup.json.count == 0
-
-- name: "Store resolved EDA credential ID"
-  ansible.builtin.set_fact:
-    _eda_activation_credential_ids: "{{ [eda_activation_credential_lookup.json.results[0].id] }}"
-  when:
-    - eda_activation.eda_credential is defined
-    - eda_activation_credential_lookup.json.count > 0
-
-- name: "Check if EDA rulebook activation already exists"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/activations/?name={{ eda_activation.name | urlencode }}"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-  register: eda_activation_check
-
-- name: "Create EDA rulebook activation {{ eda_activation.name }}"
-  when: eda_activation_check.json.count == 0
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/activations/"
-    method: POST
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-    body_format: json
-    body:
-      name: "{{ eda_activation.name }}"
-      description: "{{ eda_activation.description | default('') }}"
-      organization_id: "{{ _eda_org_id }}"
-      project_id: "{{ eda_activation_project_lookup.json.results[0].id }}"
-      rulebook: "{{ eda_activation.rulebook }}"
-      decision_environment_id: "{{ eda_activation_de_lookup.json.results[0].id }}"
-      eda_credentials: "{{ _eda_activation_credential_ids | default(omit) }}"
-      extra_var: "{{ eda_activation.extra_var | default(omit) }}"
-      restart_policy: "{{ eda_activation.restart_policy | default('on-failure') }}"
-      is_enabled: "{{ eda_activation.enabled | default(true) }}"
-    status_code: [200, 201]
-  register: eda_activation_create_result
+    name: "{{ eda_activation.name }}"
+    description: "{{ eda_activation.description | default(omit) }}"
+    project_name: "{{ eda_activation.project }}"
+    rulebook_name: "{{ eda_activation.rulebook }}"
+    decision_environment_name: "{{ eda_activation.decision_environment }}"
+    eda_credentials: "{{ [eda_activation.eda_credential] if eda_activation.eda_credential is defined else omit }}"
+    organization_name: "{{ eda_organization | default('Default') }}"
+    extra_vars: "{{ eda_activation.extra_var | to_nice_yaml if eda_activation.extra_var is defined else omit }}"
+    restart_policy: "{{ eda_activation.restart_policy | default('on-failure') }}"
+    state: "{{ 'enabled' if (eda_activation.enabled | default(true)) else 'disabled' }}"

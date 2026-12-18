@@ -1,99 +1,20 @@
 ---
-# Create or update an EDA project via the EDA Controller API
-# After create/update, trigger a sync and wait for completion
-# so rulebooks are available for activation creation.
+# Create or update an EDA project via ansible.eda.project
+# sync and wait are enabled so rulebooks are available
+# before activation creation.
 
-- name: "Check if EDA project already exists"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/?name={{ eda_project.name | urlencode }}"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
+- name: "Create or update EDA project {{ eda_project.name }}"
+  ansible.eda.project:
+    controller_host: "https://{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
     validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-  register: eda_project_check
-
-- name: "Create EDA project {{ eda_project.name }}"
-  when: eda_project_check.json.count == 0
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/"
-    method: POST
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-    body_format: json
-    body:
-      name: "{{ eda_project.name }}"
-      description: "{{ eda_project.description | default('') }}"
-      url: "{{ eda_project.url }}"
-      scm_branch: "{{ eda_project.scm_branch | default('main') }}"
-      credential_id: "{{ eda_project.credential_id | default(omit) }}"
-      organization_id: "{{ _eda_org_id }}"
-    status_code: [200, 201]
-  register: eda_project_create_result
-
-- name: "Store project ID (new)"
-  when: eda_project_check.json.count == 0
-  ansible.builtin.set_fact:
-    _eda_project_id: "{{ eda_project_create_result.json.id }}"
-
-- name: "Update EDA project {{ eda_project.name }}"
-  when: eda_project_check.json.count > 0
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/{{ eda_project_check.json.results[0].id }}/"
-    method: PATCH
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-    body_format: json
-    body:
-      url: "{{ eda_project.url }}"
-      scm_branch: "{{ eda_project.scm_branch | default('main') }}"
-    status_code: [200]
-  register: eda_project_update_result
-
-- name: "Store project ID (existing)"
-  when: eda_project_check.json.count > 0
-  ansible.builtin.set_fact:
-    _eda_project_id: "{{ eda_project_check.json.results[0].id }}"
-
-- name: "Trigger project sync for {{ eda_project.name }}"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/{{ _eda_project_id }}/sync/"
-    method: POST
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Content-Type: "application/json"
-    status_code: [200, 202, 204]
-  register: eda_project_sync_result
-
-- name: "Wait for project sync to complete"
-  ansible.builtin.uri:
-    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/{{ _eda_project_id }}/"
-    method: GET
-    user: "{{ aap_platform_username }}"
-    password: "{{ aap_platform_password }}"
-    force_basic_auth: true
-    validate_certs: "{{ aap_validate_certs | default(true) }}"
-    headers:
-      Accept: "application/json"
-  register: eda_project_status
-  until: eda_project_status.json.import_state in ['completed', 'failed']
-  retries: 30
-  delay: 10
-
-- name: "Fail if project sync failed for {{ eda_project.name }}"
-  ansible.builtin.fail:
-    msg: "EDA project '{{ eda_project.name }}' sync failed. Check the EDA Controller logs."
-  when: eda_project_status.json.import_state == 'failed'
+    name: "{{ eda_project.name }}"
+    description: "{{ eda_project.description | default(omit) }}"
+    url: "{{ eda_project.url }}"
+    scm_branch: "{{ eda_project.scm_branch | default('main') }}"
+    credential: "{{ eda_project.credential | default(omit) }}"
+    organization_name: "{{ eda_organization | default('Default') }}"
+    sync: true
+    wait: true
+    state: present
