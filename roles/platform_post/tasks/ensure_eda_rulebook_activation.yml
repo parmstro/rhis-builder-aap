@@ -13,6 +13,11 @@
       Content-Type: "application/json"
   register: eda_activation_project_lookup
 
+- name: "Fail if EDA project '{{ eda_activation.project }}' not found"
+  ansible.builtin.fail:
+    msg: "EDA project '{{ eda_activation.project }}' not found. Ensure the project exists and has synced."
+  when: eda_activation_project_lookup.json.count == 0
+
 - name: "Look up decision environment ID for {{ eda_activation.decision_environment }}"
   ansible.builtin.uri:
     url: "https://{{ aap_gateway_host }}/api/eda/v1/decision-environments/?name={{ eda_activation.decision_environment | urlencode }}"
@@ -24,6 +29,11 @@
     headers:
       Content-Type: "application/json"
   register: eda_activation_de_lookup
+
+- name: "Fail if decision environment '{{ eda_activation.decision_environment }}' not found"
+  ansible.builtin.fail:
+    msg: "Decision environment '{{ eda_activation.decision_environment }}' not found. Available decision environments can be listed at /api/eda/v1/decision-environments/"
+  when: eda_activation_de_lookup.json.count == 0
 
 - name: "Look up EDA credential ID for {{ eda_activation.eda_credential }}"
   when: eda_activation.eda_credential is defined
@@ -37,6 +47,20 @@
     headers:
       Content-Type: "application/json"
   register: eda_activation_credential_lookup
+
+- name: "Fail if EDA credential '{{ eda_activation.eda_credential }}' not found"
+  ansible.builtin.fail:
+    msg: "EDA credential '{{ eda_activation.eda_credential }}' not found."
+  when:
+    - eda_activation.eda_credential is defined
+    - eda_activation_credential_lookup.json.count == 0
+
+- name: "Store resolved EDA credential ID"
+  ansible.builtin.set_fact:
+    _eda_activation_credential_ids: "{{ [eda_activation_credential_lookup.json.results[0].id] }}"
+  when:
+    - eda_activation.eda_credential is defined
+    - eda_activation_credential_lookup.json.count > 0
 
 - name: "Check if EDA rulebook activation already exists"
   ansible.builtin.uri:
@@ -69,7 +93,7 @@
       project_id: "{{ eda_activation_project_lookup.json.results[0].id }}"
       rulebook: "{{ eda_activation.rulebook }}"
       decision_environment_id: "{{ eda_activation_de_lookup.json.results[0].id }}"
-      eda_credentials: "{{ (eda_activation.eda_credential is defined) | ternary([eda_activation_credential_lookup.json.results[0].id | default(omit)], omit) }}"
+      eda_credentials: "{{ _eda_activation_credential_ids | default(omit) }}"
       extra_var: "{{ eda_activation.extra_var | default(omit) }}"
       restart_policy: "{{ eda_activation.restart_policy | default('on-failure') }}"
       is_enabled: "{{ eda_activation.enabled | default(true) }}"
