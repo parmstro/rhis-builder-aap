@@ -1,5 +1,7 @@
 ---
 # Create or update an EDA project via the EDA Controller API
+# After create/update, trigger a sync and wait for completion
+# so rulebooks are available for activation creation.
 
 - name: "Check if EDA project already exists"
   ansible.builtin.uri:
@@ -35,6 +37,11 @@
     status_code: [200, 201]
   register: eda_project_create_result
 
+- name: "Store project ID (new)"
+  when: eda_project_check.json.count == 0
+  ansible.builtin.set_fact:
+    _eda_project_id: "{{ eda_project_create_result.json.id }}"
+
 - name: "Update EDA project {{ eda_project.name }}"
   when: eda_project_check.json.count > 0
   ansible.builtin.uri:
@@ -52,3 +59,41 @@
       scm_branch: "{{ eda_project.scm_branch | default('main') }}"
     status_code: [200]
   register: eda_project_update_result
+
+- name: "Store project ID (existing)"
+  when: eda_project_check.json.count > 0
+  ansible.builtin.set_fact:
+    _eda_project_id: "{{ eda_project_check.json.results[0].id }}"
+
+- name: "Trigger project sync for {{ eda_project.name }}"
+  ansible.builtin.uri:
+    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/{{ _eda_project_id }}/sync/"
+    method: POST
+    user: "{{ aap_platform_username }}"
+    password: "{{ aap_platform_password }}"
+    force_basic_auth: true
+    validate_certs: "{{ aap_validate_certs | default(true) }}"
+    headers:
+      Content-Type: "application/json"
+    status_code: [200, 202, 204]
+  register: eda_project_sync_result
+
+- name: "Wait for project sync to complete"
+  ansible.builtin.uri:
+    url: "https://{{ aap_gateway_host }}/api/eda/v1/projects/{{ _eda_project_id }}/"
+    method: GET
+    user: "{{ aap_platform_username }}"
+    password: "{{ aap_platform_password }}"
+    force_basic_auth: true
+    validate_certs: "{{ aap_validate_certs | default(true) }}"
+    headers:
+      Accept: "application/json"
+  register: eda_project_status
+  until: eda_project_status.json.import_state in ['completed', 'failed']
+  retries: 30
+  delay: 10
+
+- name: "Fail if project sync failed for {{ eda_project.name }}"
+  ansible.builtin.fail:
+    msg: "EDA project '{{ eda_project.name }}' sync failed. Check the EDA Controller logs."
+  when: eda_project_status.json.import_state == 'failed'
