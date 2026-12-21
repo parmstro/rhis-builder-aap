@@ -1,0 +1,9 @@
+---
+
+- name: "Configure EDA credentials"
+  when: eda_credentials is defined and (eda_credentials | length) > 0
+  ansible.builtin.include_tasks: "ensure_eda_credential.yml"
+  loop: "{{ eda_credentials }}"
+  loop_control:
+    loop_var: eda_credential
+  no_log: true

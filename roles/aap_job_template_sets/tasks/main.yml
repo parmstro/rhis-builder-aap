@@ -1,0 +1,13 @@
+---
+# Flatten the list-of-lists and process each template set via aap_job_templates role
+
+- name: "Process the list of job template sets"
+  when: aap_job_templates_list is defined and (aap_job_templates_list | length) > 0
+  ansible.builtin.include_role:
+    name: aap_job_templates
+  vars:
+    aap_job_templates: "{{ aap_job_template_set }}"
+  loop: "{{ aap_job_templates_list }}"
+  loop_control:
+    loop_var: aap_job_template_set
+  no_log: true

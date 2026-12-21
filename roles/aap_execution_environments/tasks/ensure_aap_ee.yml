@@ -48,8 +48,8 @@
 
 - name: "Build the execution_environment on the target os"
   ansible.builtin.shell: >
-    ansible-builder build -t {{ aap_execution_environment.name }} > 
-    ~/ansible-builder_{{ aap_execution_environment.name }}-{{ ansible_date_time.iso8601_basic_short }}.log 2>&1
+    ansible-builder build -t {{ aap_execution_environment.name }}
+    > ~/ansible-builder_{{ aap_execution_environment.name }}-{{ ansible_date_time.iso8601_basic_short }}.log 2>&1
   args:
     chdir: "{{ aap_execution_environment.git_dest }}/{{ aap_execution_environment.name }}"
   register: build_result
@@ -101,4 +101,6 @@
   # 5. Signal a failure state to your overarching play summary *after* steps are processed
   when: build_result.rc != 0
   ansible.builtin.fail:
-    msg: "The execution environment build for '{{ aap_execution_environment.name }}' failed. Directory preserved at {{ aap_execution_environment.git_dest }}/{{ aap_execution_environment.name }} for debugging."
+    msg: >-
+      The execution environment build for '{{ aap_execution_environment.name }}' failed.
+      Directory preserved at {{ aap_execution_environment.git_dest }}/{{ aap_execution_environment.name }} for debugging.

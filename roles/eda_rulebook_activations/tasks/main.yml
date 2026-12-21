@@ -1,0 +1,8 @@
+---
+
+- name: "Configure EDA rulebook activations"
+  when: eda_rulebook_activations is defined and (eda_rulebook_activations | length) > 0
+  ansible.builtin.include_tasks: "ensure_eda_rulebook_activation.yml"
+  loop: "{{ eda_rulebook_activations }}"
+  loop_control:
+    loop_var: eda_activation

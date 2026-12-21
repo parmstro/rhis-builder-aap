@@ -1,0 +1,9 @@
+---
+
+- name: "Configure the authenticator users (migrate users)"
+  when: aap_authenticator_users is defined and (aap_authenticator_users | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_authenticator_user.yml"
+  loop: "{{ aap_authenticator_users }}"
+  loop_control:
+    loop_var: aap_authenticator_user
+  no_log: true

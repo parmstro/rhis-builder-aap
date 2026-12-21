@@ -1,7 +1,7 @@
 ---
 # Test data for EDA configuration tasks
-# Usage: ansible-playbook run_role_task.yml \
-#        -e role_name=platform_post -e task_name=add_eda_configuration \
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=eda_rulebook_activations \
 #        -e vars_path=testdata/test_eda_configuration.yml \
 #        -e vault_path=<path_to_vault>
 #
@@ -34,7 +34,7 @@ eda_projects:
     url: "https://github.com/example/rhis-builder-day-2-ops.git"
     scm_branch: "main"
 
-eda_activations:
+eda_rulebook_activations:
   - name: "TestErrataWebhook"
     description: "Test rulebook activation for integration testing"
     project: "test-eda-project"

@@ -1,0 +1,10 @@
+---
+# Generate hub token and bind galaxy/hub credentials to organizations
+
+- name: "Generate hub token"
+  when: aap_hub_admin_password is defined
+  ansible.builtin.include_tasks: "add_hub_credentials.yml"
+
+- name: "Bind galaxy/hub credentials to organizations"
+  when: org_galaxy is defined and (org_galaxy | length) > 0
+  ansible.builtin.include_tasks: "add_hub_credentials_to_org.yml"

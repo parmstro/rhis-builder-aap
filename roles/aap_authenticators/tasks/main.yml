@@ -1,0 +1,9 @@
+---
+
+- name: "Configure the authentication server settings"
+  when: aap_authenticators is defined and (aap_authenticators | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_authenticator.yml"
+  loop: "{{ aap_authenticators }}"
+  loop_control:
+    loop_var: aap_authenticator
+  no_log: true

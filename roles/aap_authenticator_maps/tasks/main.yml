@@ -1,0 +1,9 @@
+---
+
+- name: "Configure the authentication server to aap role mappings"
+  when: aap_authenticator_maps is defined and (aap_authenticator_maps | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_authenticator_map.yml"
+  loop: "{{ aap_authenticator_maps }}"
+  loop_control:
+    loop_var: aap_authenticator_map
+  no_log: true

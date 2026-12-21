@@ -1,6 +1,6 @@
 ---
 
-# Build the ansible execution environments.
+# Phase 1: Pre-flight — ensure build tools are available
 - name: "Ensure that the ansible rpms are available"
   community.general.rhsm_repository:
     name: "ansible-automation-platform-{{ platform_version }}-for-rhel-{{ ansible_distribution_major_version }}-x86_64-rpms"
@@ -20,9 +20,19 @@
     registry: "{{ redhat_container_registry_url }}"
   no_log: true
 
+# Phase 2: Build — clone, template, build, push each EE
 - name: "Build the execution environments"
   when: aap_execution_environments is defined and (aap_execution_environments | length) > 0
   ansible.builtin.include_tasks: "ensure_aap_ee.yml"
   loop: "{{ aap_execution_environments }}"
   loop_control:
     loop_var: aap_execution_environment
+
+# Phase 3: Register — add each EE to the controller
+- name: "Register the execution environments on the controller"
+  when: aap_execution_environments is defined and (aap_execution_environments | length) > 0
+  ansible.builtin.include_tasks: "add_ee_to_controller.yml"
+  loop: "{{ aap_execution_environments }}"
+  loop_control:
+    loop_var: aap_execution_environment
+  no_log: true

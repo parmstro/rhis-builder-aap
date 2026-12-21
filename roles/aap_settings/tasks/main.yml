@@ -1,0 +1,10 @@
+---
+# Apply AAP controller settings
+
+- name: "Apply settings to the controller"
+  when: aap_settings is defined and (aap_settings | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_setting.yml"
+  loop: "{{ aap_settings }}"
+  loop_control:
+    loop_var: aap_setting
+  no_log: true

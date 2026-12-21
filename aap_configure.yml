@@ -1,0 +1,200 @@
+---
+
+- name: "Configure the Ansible Automation Platform"
+  hosts: "platform_installer"
+  become: true
+
+  tasks:
+    - name: "Load the vault variables"
+      when: vault_path is defined
+      ansible.builtin.include_vars:
+        file: "{{ vault_path }}"
+
+    - name: "Load the other variables"
+      when: vars_path is defined
+      ansible.builtin.include_vars:
+        file: "{{ vars_path }}"
+
+    - name: "Load the vault variables"
+      when: vault_dir is defined
+      ansible.builtin.include_vars:
+        dir: "{{ vault_dir }}"
+
+    - name: "Load the other variables"
+      when: vars_dir is defined
+      ansible.builtin.include_vars:
+        dir: "{{ vars_dir }}"
+
+    # Authentication
+    - name: "Configure AAP authenticators"
+      ansible.builtin.include_role:
+        name: aap_authenticators
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_authenticators
+
+    - name: "Configure AAP authenticator maps"
+      ansible.builtin.include_role:
+        name: aap_authenticator_maps
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_authenticator_maps
+
+    - name: "Configure AAP authenticator users"
+      ansible.builtin.include_role:
+        name: aap_authenticator_users
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_authenticator_users
+
+    # Settings
+    - name: "Apply AAP settings"
+      ansible.builtin.include_role:
+        name: aap_settings
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_settings
+
+    # Foundation
+    - name: "Configure AAP credential types"
+      ansible.builtin.include_role:
+        name: aap_credential_types
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_credential_types
+
+    - name: "Configure AAP credentials"
+      ansible.builtin.include_role:
+        name: aap_credentials
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_credentials
+
+    - name: "Build and register execution environments"
+      ansible.builtin.include_role:
+        name: aap_execution_environments
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_execution_environments
+
+    - name: "Configure AAP organizations"
+      ansible.builtin.include_role:
+        name: aap_organizations
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_organizations
+
+    - name: "Bind hub credentials to organizations"
+      ansible.builtin.include_role:
+        name: aap_organization_credentials
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_organization_credentials
+
+    # Inventory
+    - name: "Configure AAP inventories"
+      ansible.builtin.include_role:
+        name: aap_inventories
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_inventories
+
+    - name: "Configure AAP inventory sources"
+      ansible.builtin.include_role:
+        name: aap_inventory_sources
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_inventory_sources
+
+    - name: "Configure AAP static hosts"
+      ansible.builtin.include_role:
+        name: aap_static_hosts
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_static_hosts
+
+    - name: "Configure AAP static groups"
+      ansible.builtin.include_role:
+        name: aap_static_groups
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_static_groups
+
+    # Content
+    - name: "Configure AAP projects"
+      ansible.builtin.include_role:
+        name: aap_projects
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_projects
+
+    - name: "Configure AAP job templates"
+      ansible.builtin.include_role:
+        name: aap_job_template_sets
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_job_templates
+
+    - name: "Configure AAP workflow templates"
+      ansible.builtin.include_role:
+        name: aap_workflow_templates
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_workflow_templates
+
+    - name: "Configure AAP schedules"
+      ansible.builtin.include_role:
+        name: aap_schedules
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_schedules
+
+    - name: "Configure AAP notifications"
+      ansible.builtin.include_role:
+        name: aap_notifications
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_notifications
+
+    # EDA
+    - name: "Configure EDA credentials"
+      ansible.builtin.include_role:
+        name: eda_credentials
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_eda_credentials
+
+    - name: "Configure EDA projects"
+      ansible.builtin.include_role:
+        name: eda_projects
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_eda_projects
+
+    - name: "Configure EDA rulebook activations"
+      ansible.builtin.include_role:
+        name: eda_rulebook_activations
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_eda_rulebook_activations
