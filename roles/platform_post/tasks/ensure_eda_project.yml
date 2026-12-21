@@ -15,6 +15,10 @@
     scm_branch: "{{ eda_project.scm_branch | default('main') }}"
     credential: "{{ eda_project.credential | default(omit) }}"
     organization_name: "{{ eda_organization | default('Default') }}"
-    sync: true
-    wait: true
-    state: present
+    sync: "{{ eda_project.sync | default(false) }}"
+    wait: "{{ eda_project.wait | default(false) }}"
+    state: "{{ eda_project.state | default('present') }}"
+  register: _eda_project_result
+  until: _eda_project_result is not failed
+  retries: 6
+  delay: 10
