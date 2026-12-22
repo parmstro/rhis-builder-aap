@@ -14,11 +14,8 @@
 #   1. Creates labels for categorizing templates and workflows
 #   2. Run again to verify idempotency
 #
-# Verify:
-#   - AAP Controller UI > Labels shows the test labels
-#   - Labels can be applied to job templates and workflows
-#   - Note: labels cannot be deleted via API, only disassociated
-#   - Run again to verify idempotency (no changes on second run)
+# Note: Labels cannot be deleted via the AAP API, only disassociated
+#       from objects. No cleanup entries are included.
 
 aap_validate_certs: true
 

@@ -22,7 +22,7 @@
     scm_update_cache_timeout: "{{ aap_project.scm_update_cache_timeout | default(omit) }}"
     scm_update_on_launch: "{{ aap_project.scm_update_on_launch | default(omit) }}"
     scm_url: "{{ aap_project.scm_url | default(omit) }}"
-    state: "{{ aap_project.state | default(present) }}"
+    state: "{{ aap_project.state | default('present') }}"
     timeout: "{{ aap_project.timeout | default(omit) }}"
     update_project: "{{ aap_project.update_project | default(true) }}"
     validate_certs: "{{ aap_validate_certs | default(true) }}"

@@ -1,31 +1,60 @@
 ---
 # Test data for AAP authenticator users role
-# Usage: ansible-playbook run_role.yml \
+# Usage: ansible-playbook run_test.yml \
 #        -e role_name=aap_authenticator_users \
-#        -e vars_path=testdata/test_aap_authenticator_users.yml \
-#        -e vault_path=<path_to_vault>
+#        -e test_data=testdata/test_aap_authenticator_users.yml \
+#        -e vault_dir=<path_to_vault>
 #
-# Prerequisites:
-#   - AAP gateway must be accessible
-#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
-#   - An authenticator named "TestLDAPAuth" must exist (run test_aap_authenticators.yml first)
-#   - Authenticator users must already be synced from the authenticator
+# Prerequisites are created and cleaned up automatically by run_test.yml.
+#
+# Note: Authenticator user operations require that users have been synced
+# from the authenticator. This test verifies the module call pattern but
+# may need an active LDAP/IdM connection to fully succeed.
 #
 # Test scenarios:
-#   1. Migrates a user from authenticator to local
-#   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Gateway UI > Users shows the migrated user
-#   - User authenticator association is updated
-#   - Run again to verify idempotency (no changes on second run)
+#   1. Creates prerequisite LDAP authenticator
+#   2. Attempts to migrate a user from authenticator to local
+#   3. Run again to verify idempotency
+#   4. Removes the test authenticator user association
+#   5. Cleans up prerequisite authenticator
 
 aap_validate_certs: true
 
+# ── Prerequisites ───────────────────────────────────────────────────
+
+_prereq_authenticators:
+  - name: "TestLDAPAuth"
+    type: "ldap"
+    configuration:
+      SERVER_URI:
+        - "ldap://idm1.example.ca"
+      BIND_DN: "uid=admin,cn=users,cn=accounts,dc=example,dc=ca"
+      BIND_PASSWORD: "testpassword"
+      USER_SEARCH:
+        - "cn=users,cn=accounts,dc=example,dc=ca"
+        - "SCOPE_SUBTREE"
+        - "(uid=%(user)s)"
+      USER_DN_TEMPLATE: "uid=%(user)s,cn=users,cn=accounts,dc=example,dc=ca"
+    state: present
+
+# ── Target role test data ───────────────────────────────────────────
+
 aap_authenticator_users:
+  # --- Create ---
   - authenticator: "TestLDAPAuth"
     authenticator_user_id: "testuser01"
     state: present
     no_log: false
+  # --- Cleanup ---
+  - authenticator: "TestLDAPAuth"
+    authenticator_user_id: "testuser01"
+    state: absent
+
+# ── Prerequisite cleanup ────────────────────────────────────────────
+
+_cleanup_authenticators:
+  - name: "TestLDAPAuth"
+    type: "ldap"
+    state: absent
 
 ...

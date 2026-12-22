@@ -14,15 +14,12 @@
 #   1. Creates a standard inventory
 #   2. Creates a smart inventory with host filter
 #   3. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Inventories shows "TestInventory" and "TestSmartInventory"
-#   - Smart inventory has the correct host filter
-#   - Run again to verify idempotency (no changes on second run)
+#   4. Deletes both test inventories (cleanup, smart first)
 
 aap_validate_certs: true
 
 aap_inventories:
+  # --- Create ---
   - name: "TestInventory"
     description: "Test inventory - safe to delete"
     organization: "Default"
@@ -33,5 +30,14 @@ aap_inventories:
     kind: "smart"
     host_filter: "name__icontains=test"
     state: present
+  # --- Cleanup (smart inventory first, then standard) ---
+  - name: "TestSmartInventory"
+    organization: "Default"
+    kind: "smart"
+    host_filter: "name__icontains=test"
+    state: absent
+  - name: "TestInventory"
+    organization: "Default"
+    state: absent
 
 ...

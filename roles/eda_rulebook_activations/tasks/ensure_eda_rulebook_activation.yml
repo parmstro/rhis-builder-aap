@@ -1,7 +1,18 @@
 ---
 # Create or update an EDA rulebook activation via ansible.eda.rulebook_activation
 
-- name: "Create or update EDA rulebook activation {{ eda_activation.name }}"
+- name: "Ensure EDA rulebook activation {{ eda_activation.name }} is absent"  # noqa name[template]
+  when: eda_activation.state | default('present') == 'absent'
+  ansible.eda.rulebook_activation:
+    controller_host: "https://{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
+    validate_certs: "{{ aap_validate_certs | default(true) }}"
+    name: "{{ eda_activation.name }}"
+    state: absent
+
+- name: "Ensure EDA rulebook activation {{ eda_activation.name }} is {{ eda_activation.state | default('present') }}"  # noqa name[template]
+  when: eda_activation.state | default('present') != 'absent'
   ansible.eda.rulebook_activation:
     controller_host: "https://{{ aap_gateway_host }}"
     controller_username: "{{ aap_platform_username }}"

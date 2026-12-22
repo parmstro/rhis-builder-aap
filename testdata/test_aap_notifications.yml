@@ -13,15 +13,12 @@
 # Test scenarios:
 #   1. Creates a webhook notification template
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Notifications shows "TestWebhookNotification"
-#   - Notification type is webhook and URL is correct
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test notification template (cleanup)
 
 aap_validate_certs: true
 
 aap_notifications:
+  # --- Create ---
   - name: "TestWebhookNotification"
     description: "Test webhook notification - safe to delete"
     organization: "Default"
@@ -31,5 +28,12 @@ aap_notifications:
       url: "https://httpbin.org/post"
       headers:
         Content-Type: "application/json"
+  # --- Cleanup ---
+  - name: "TestWebhookNotification"
+    organization: "Default"
+    notification_type: "webhook"
+    notification_configuration:
+      url: "https://httpbin.org/post"
+    state: absent
 
 ...

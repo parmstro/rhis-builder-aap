@@ -14,6 +14,6 @@
     name: "{{ aap_inventory.name }}"
     new_name: "{{ aap_inventory.new_name | default(omit) }}"
     organization: "{{ aap_inventory.organization | default('Default') }}"
-    state: "{{ aap_inventory.state | default(present) }}"
+    state: "{{ aap_inventory.state | default('present') }}"
     validate_certs: "{{ aap_validate_certs | default(true) }}"
     variables: "{{ aap_inventory.variables | default(omit) }}"

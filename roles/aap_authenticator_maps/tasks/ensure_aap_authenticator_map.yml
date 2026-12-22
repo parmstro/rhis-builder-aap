@@ -1,7 +1,7 @@
 ---
 # Apply user identity to role mapping between AAP and the authenticator resource
 
-- name: "Create authenticator identity-role mapping - {{ aap_authenticator_map.name }}"
+- name: "Ensure authenticator map {{ aap_authenticator_map.name }} is {{ aap_authenticator_map.state | default('present') }}"  # noqa name[template]
   ansible.platform.authenticator_map:
     aap_hostname: "{{ aap_gateway_host }}"
     aap_username: "{{ aap_platform_username | default(omit) }}"

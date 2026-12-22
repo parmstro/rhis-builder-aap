@@ -12,17 +12,17 @@
 # Test scenarios:
 #   1. Creates a test organization
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Organizations shows "TestOrganization"
-#   - Description is correct
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test organization (cleanup)
 
 aap_validate_certs: true
 
 aap_organizations:
+  # --- Create ---
   - name: "TestOrganization"
     description: "Test organization - safe to delete"
     state: present
+  # --- Cleanup ---
+  - name: "TestOrganization"
+    state: absent
 
 ...

@@ -3,7 +3,7 @@
 # sync and wait are enabled so rulebooks are available
 # before activation creation.
 
-- name: "Create or update EDA project {{ eda_project.name }}"
+- name: "Ensure EDA project {{ eda_project.name }} is {{ eda_project.state | default('present') }}"  # noqa name[template]
   ansible.eda.project:
     controller_host: "https://{{ aap_gateway_host }}"
     controller_username: "{{ aap_platform_username }}"

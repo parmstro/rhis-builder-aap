@@ -8,23 +8,20 @@
 # Prerequisites:
 #   - AAP gateway must be accessible
 #   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
-#   - A project named "Demo Project" must exist
-#   - An inventory named "Demo Inventory" must exist
-#   - Machine credentials must be available
+#   - A project named "Demo Project" must exist (AAP default)
+#   - An inventory named "Demo Inventory" must exist (AAP default)
+#   - A credential named "Demo Credential" must exist (AAP default)
 #
 # Test scenarios:
 #   1. Flattens a list-of-lists and creates job templates from each set
 #   2. Each set represents a logical group of related templates
 #   3. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Templates shows all templates from both sets
-#   - Templates from set_a and set_b are created correctly
-#   - Run again to verify idempotency (no changes on second run)
+#   4. Deletes all test templates from both sets (cleanup)
 
 aap_validate_certs: true
 
 aap_job_templates_set_a:
+  # --- Create ---
   - name: "TestSetA-Template1"
     description: "Test template set A, item 1 - safe to delete"
     organization: "Default"
@@ -34,8 +31,13 @@ aap_job_templates_set_a:
     credentials:
       - "Demo Credential"
     state: present
+  # --- Cleanup ---
+  - name: "TestSetA-Template1"
+    organization: "Default"
+    state: absent
 
 aap_job_templates_set_b:
+  # --- Create ---
   - name: "TestSetB-Template1"
     description: "Test template set B, item 1 - safe to delete"
     organization: "Default"
@@ -45,6 +47,10 @@ aap_job_templates_set_b:
     credentials:
       - "Demo Credential"
     state: present
+  # --- Cleanup ---
+  - name: "TestSetB-Template1"
+    organization: "Default"
+    state: absent
 
 aap_job_templates_list:
   - "{{ aap_job_templates_set_a }}"

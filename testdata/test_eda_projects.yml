@@ -13,20 +13,19 @@
 # Test scenarios:
 #   1. Creates an EDA project pointing at a public git repository
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - EDA Controller UI > Projects shows "test-eda-project"
-#   - Project sync completes successfully
-#   - Rulebooks from the project are available
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test EDA project (cleanup)
 
 aap_validate_certs: true
 
 eda_projects:
+  # --- Create ---
   - name: "test-eda-project"
     description: "Test EDA project - safe to delete"
     url: "https://github.com/ansible/event-driven-ansible.git"
     scm_branch: "main"
     state: present
+  # --- Cleanup ---
+  - name: "test-eda-project"
+    state: absent
 
 ...

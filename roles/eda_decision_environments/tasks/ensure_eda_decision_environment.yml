@@ -11,7 +11,7 @@
     image_url: "{{ eda_decision_environment.image_url | default(omit) }}"
     name: "{{ eda_decision_environment.name }}"
     new_name: "{{ eda_decision_environment.new_name | default(omit) }}"
-    organization_name: "{{ eda_decision_environment.organization | default(omit) }}"
+    organization_name: "{{ eda_decision_environment.organization | default(eda_organization | default('Default')) }}"
     pull_policy: "{{ eda_decision_environment.pull_policy | default(omit) }}"
     state: "{{ eda_decision_environment.state | default('present') }}"
     validate_certs: "{{ aap_validate_certs | default(true) }}"

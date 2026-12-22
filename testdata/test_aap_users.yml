@@ -13,15 +13,12 @@
 #   1. Creates a standard user
 #   2. Creates an auditor user
 #   3. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Users shows the test users
-#   - User roles (normal vs auditor) are set correctly
-#   - Run again to verify idempotency (no changes on second run)
+#   4. Deletes both test users (cleanup)
 
 aap_validate_certs: true
 
 aap_users:
+  # --- Create ---
   - username: "testuser01"
     first_name: "Test"
     last_name: "User01"
@@ -36,5 +33,10 @@ aap_users:
     password: "TestPassword123!"
     is_system_auditor: true
     state: present
+  # --- Cleanup ---
+  - username: "testauditor01"
+    state: absent
+  - username: "testuser01"
+    state: absent
 
 ...

@@ -13,18 +13,19 @@
 # Test scenarios:
 #   1. Creates a team in the Default organization
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Teams shows "TestTeam"
-#   - Team is associated with the Default organization
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test team (cleanup)
 
 aap_validate_certs: true
 
 aap_teams:
+  # --- Create ---
   - name: "TestTeam"
     description: "Test team - safe to delete"
     organization: "Default"
     state: present
+  # --- Cleanup ---
+  - name: "TestTeam"
+    organization: "Default"
+    state: absent
 
 ...

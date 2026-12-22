@@ -9,27 +9,29 @@
 #   - AAP gateway must be accessible
 #   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
 #   - Default organization must exist
-#   - A Source Control credential named "TestSCMCredential" or omit credential field
 #
 # Test scenarios:
 #   1. Creates a git-based project pointing at a public repository
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Projects shows "test-demo-project"
-#   - Project sync completes successfully
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test project (cleanup)
 
 aap_validate_certs: true
 
 aap_projects:
+  # --- Create ---
   - name: "test-demo-project"
     description: "Test project - safe to delete"
     organization: "Default"
     scm_type: "git"
     scm_url: "https://github.com/ansible/ansible-tower-samples.git"
-    scm_branch: "master"
+    scm_branch: "main"
     credential: ""
     state: present
+  # --- Cleanup ---
+  - name: "test-demo-project"
+    organization: "Default"
+    scm_type: "git"
+    credential: ""
+    state: absent
 
 ...

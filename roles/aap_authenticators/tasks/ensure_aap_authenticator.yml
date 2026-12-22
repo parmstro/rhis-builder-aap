@@ -1,7 +1,7 @@
 ---
 # Manage the state of an authentication resource
 
-- name: "Create authenticator - {{ aap_authenticator.name }}"
+- name: "Ensure authenticator {{ aap_authenticator.name }} is {{ aap_authenticator.state | default('present') }}"  # noqa name[template]
   ansible.platform.authenticator:
     aap_hostname: "{{ aap_gateway_host }}"
     aap_username: "{{ aap_platform_username | default(omit) }}"

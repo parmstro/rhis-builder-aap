@@ -1,35 +1,65 @@
 ---
 # Test data for AAP role team assignments role
-# Usage: ansible-playbook run_role.yml \
+# Usage: ansible-playbook run_test.yml \
 #        -e role_name=aap_role_team_assignments \
-#        -e vars_path=testdata/test_aap_role_team_assignments.yml \
-#        -e vault_path=<path_to_vault>
+#        -e test_data=testdata/test_aap_role_team_assignments.yml \
+#        -e vault_dir=<path_to_vault>
 #
-# Prerequisites:
-#   - AAP gateway must be accessible
-#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
-#   - A team must exist (run test_aap_teams.yml first)
-#   - A role definition must exist (run test_aap_role_definitions.yml first)
-#   - The target object (e.g., project) must exist
-#
-# Test scenarios:
-#   1. Assigns a role definition to a team on a specific object
-#   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Teams > TestTeam > Roles shows the assignment
-#   - Team members have the correct permissions on the target object
-#   - Run again to verify idempotency (no changes on second run)
+# Prerequisites are created and cleaned up automatically by run_test.yml.
 #
 # Note: object_id must be the primary key (integer) of the target resource.
-#       Look up the ID in the AAP API or UI before running this test.
+# This test scopes to the Default organization (content_type: shared.organization)
+# so object_id: 1 is reliable on any AAP install.
+#
+# Test scenarios:
+#   1. Creates prerequisite team and role definition
+#   2. Assigns a role definition to a team on a specific object
+#   3. Run again to verify idempotency
+#   4. Removes the role assignment
+#   5. Cleans up prerequisite objects
 
 aap_validate_certs: true
 
+# ── Prerequisites ───────────────────────────────────────────────────
+
+_prereq_teams:
+  - name: "TestTeam"
+    description: "Test team for role assignment - safe to delete"
+    organization: "Default"
+
+_prereq_role_definitions:
+  - name: "TestOrgViewer"
+    description: "Test role definition - safe to delete"
+    content_type: "shared.organization"
+    permissions:
+      - "shared.view_organization"
+
+# ── Target role test data ───────────────────────────────────────────
+
 aap_role_team_assignments:
+  # --- Create ---
   - team: "TestTeam"
-    role_definition: "TestProjectViewer"
+    role_definition: "TestOrgViewer"
     object_id: 1
     state: present
+  # --- Cleanup ---
+  - team: "TestTeam"
+    role_definition: "TestOrgViewer"
+    object_id: 1
+    state: absent
+
+# ── Prerequisite cleanup (reverse order) ────────────────────────────
+
+_cleanup_role_definitions:
+  - name: "TestOrgViewer"
+    content_type: "shared.organization"
+    permissions:
+      - "shared.view_organization"
+    state: absent
+
+_cleanup_teams:
+  - name: "TestTeam"
+    organization: "Default"
+    state: absent
 
 ...

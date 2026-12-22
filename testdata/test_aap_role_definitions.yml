@@ -13,21 +13,23 @@
 # Test scenarios:
 #   1. Creates a custom role definition with specific permissions
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Roles shows "TestProjectViewer"
-#   - Role has the correct permissions and content type
-#   - Role can be assigned to users and teams
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test role definition (cleanup)
 
 aap_validate_certs: true
 
 aap_role_definitions:
+  # --- Create ---
   - name: "TestProjectViewer"
     description: "Test role - view projects only - safe to delete"
     content_type: "awx.project"
     permissions:
       - "awx.view_project"
     state: present
+  # --- Cleanup ---
+  - name: "TestProjectViewer"
+    content_type: "awx.project"
+    permissions:
+      - "awx.view_project"
+    state: absent
 
 ...

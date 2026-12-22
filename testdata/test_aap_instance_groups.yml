@@ -12,20 +12,20 @@
 # Test scenarios:
 #   1. Creates an instance group for workload isolation
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Instance Groups shows "TestInstanceGroup"
-#   - Policy settings (minimum, percentage) are correct
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test instance group (cleanup)
 
 aap_validate_certs: true
 
 aap_instance_groups:
+  # --- Create ---
   - name: "TestInstanceGroup"
     state: present
     policy_instance_minimum: 0
     policy_instance_percentage: 0
     max_concurrent_jobs: 0
     max_forks: 0
+  # --- Cleanup ---
+  - name: "TestInstanceGroup"
+    state: absent
 
 ...

@@ -1,5 +1,5 @@
 ---
-# Test data for EDA configuration tasks
+# Test data for EDA configuration tasks (composite test)
 # Usage: ansible-playbook run_role.yml \
 #        -e role_name=eda_rulebook_activations \
 #        -e vars_path=testdata/test_eda_configuration.yml \
@@ -15,26 +15,33 @@
 #   1. Creates an EDA credential (controller token)
 #   2. Creates an EDA project pointing at a test git URL
 #   3. Creates an EDA rulebook activation
-#
-# Verify:
-#   - EDA Controller UI shows the credential, project, and rulebook activation
-#   - Rulebook activation is in "Running" state
-#   - Run again to verify idempotency (no changes on second run)
+#   4. Deletes all test objects in reverse dependency order (cleanup)
 
 aap_validate_certs: true
 
 eda_credentials:
+  # --- Create ---
   - name: "Test EDA Controller Token"
     description: "Test token for EDA integration testing"
     credential_type_id: 1
+    state: present
+  # --- Cleanup ---
+  - name: "Test EDA Controller Token"
+    state: absent
 
 eda_projects:
+  # --- Create ---
   - name: "test-eda-project"
     description: "Test EDA project for integration testing"
     url: "https://github.com/example/rhis-builder-day-2-ops.git"
     scm_branch: "main"
+    state: present
+  # --- Cleanup ---
+  - name: "test-eda-project"
+    state: absent
 
 eda_rulebook_activations:
+  # --- Create ---
   - name: "TestErrataWebhook"
     description: "Test rulebook activation for integration testing"
     project: "test-eda-project"
@@ -47,3 +54,8 @@ eda_rulebook_activations:
       eda_webhook_port: 5001
       eda_target_workflow: "TestWorkflow"
       eda_target_organization: "Default"
+  # --- Cleanup ---
+  - name: "TestErrataWebhook"
+    state: absent
+
+...

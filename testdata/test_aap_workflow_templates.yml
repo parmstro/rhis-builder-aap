@@ -8,20 +8,17 @@
 # Prerequisites:
 #   - AAP gateway must be accessible
 #   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
-#   - Job templates referenced in workflow_nodes must exist
+#   - Job templates referenced in workflow_nodes must exist (e.g., "Demo Job Template")
 #
 # Test scenarios:
 #   1. Creates a simple workflow template with inline nodes
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Templates shows "TestWorkflow"
-#   - Workflow visualizer shows the correct node topology
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test workflow template (cleanup)
 
 aap_validate_certs: true
 
 aap_workflow_templates_list:
+  # --- Create ---
   - name: "TestWorkflow"
     description: "Test workflow template - safe to delete"
     organization: "Default"
@@ -42,5 +39,9 @@ aap_workflow_templates_list:
           type: "job_template"
           organization:
             name: "Default"
+  # --- Cleanup ---
+  - name: "TestWorkflow"
+    organization: "Default"
+    state: absent
 
 ...

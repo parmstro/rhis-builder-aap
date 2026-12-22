@@ -1,0 +1,212 @@
+---
+# Run a role test with automatic prerequisite setup and cleanup.
+#
+# Like run_role.yml but handles test data that needs objects from other roles.
+# Test data files declare prerequisites via _prereq_<role> variables and
+# cleanup via _cleanup_<role> variables. If neither is defined, this behaves
+# identically to run_role.yml.
+#
+# Usage:
+#   ansible-playbook run_test.yml \
+#     -e role_name=aap_inventory_sources \
+#     -e test_data=testdata/test_aap_inventory_sources.yml \
+#     -e vault_dir=/path/to/vault \
+#     --inventory /path/to/inventory \
+#     --limit=platform_installer \
+#     --user ansiblerunner --ask-pass --ask-vault-pass
+
+- name: "Run Role Test"
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+
+    - name: "Load the vault variables"
+      when: vault_path is defined
+      ansible.builtin.include_vars:
+        file: "{{ vault_path }}"
+
+    - name: "Load the vault directory"
+      when: vault_dir is defined
+      ansible.builtin.include_vars:
+        dir: "{{ vault_dir }}"
+
+    - name: "Load the test data"
+      when: test_data is defined
+      ansible.builtin.include_vars:
+        file: "{{ test_data }}"
+
+    - name: "Load other variables"
+      when: vars_path is defined
+      ansible.builtin.include_vars:
+        file: "{{ vars_path }}"
+
+    - name: "Load other variable directory"
+      when: vars_dir is defined
+      ansible.builtin.include_vars:
+        dir: "{{ vars_dir }}"
+
+    # ── Setup prerequisites (dependency order) ──────────────────────────
+
+    - name: "Setup: organizations"
+      when: _prereq_organizations is defined and (_prereq_organizations | length) > 0
+      ansible.builtin.include_role:
+        name: aap_organizations
+      vars:
+        aap_organizations: "{{ _prereq_organizations }}"
+
+    - name: "Setup: credential types"
+      when: _prereq_credential_types is defined and (_prereq_credential_types | length) > 0
+      ansible.builtin.include_role:
+        name: aap_credential_types
+      vars:
+        aap_credential_types: "{{ _prereq_credential_types }}"
+
+    - name: "Setup: credentials"
+      when: _prereq_credentials is defined and (_prereq_credentials | length) > 0
+      ansible.builtin.include_role:
+        name: aap_credentials
+      vars:
+        aap_credentials: "{{ _prereq_credentials }}"
+
+    - name: "Setup: authenticators"
+      when: _prereq_authenticators is defined and (_prereq_authenticators | length) > 0
+      ansible.builtin.include_role:
+        name: aap_authenticators
+      vars:
+        aap_authenticators: "{{ _prereq_authenticators }}"
+
+    - name: "Setup: inventories"
+      when: _prereq_inventories is defined and (_prereq_inventories | length) > 0
+      ansible.builtin.include_role:
+        name: aap_inventories
+      vars:
+        aap_inventories: "{{ _prereq_inventories }}"
+
+    - name: "Setup: projects"
+      when: _prereq_projects is defined and (_prereq_projects | length) > 0
+      ansible.builtin.include_role:
+        name: aap_projects
+      vars:
+        aap_projects: "{{ _prereq_projects }}"
+
+    - name: "Setup: teams"
+      when: _prereq_teams is defined and (_prereq_teams | length) > 0
+      ansible.builtin.include_role:
+        name: aap_teams
+      vars:
+        aap_teams: "{{ _prereq_teams }}"
+
+    - name: "Setup: users"
+      when: _prereq_users is defined and (_prereq_users | length) > 0
+      ansible.builtin.include_role:
+        name: aap_users
+      vars:
+        aap_users: "{{ _prereq_users }}"
+
+    - name: "Setup: role definitions"
+      when: _prereq_role_definitions is defined and (_prereq_role_definitions | length) > 0
+      ansible.builtin.include_role:
+        name: aap_role_definitions
+      vars:
+        aap_role_definitions: "{{ _prereq_role_definitions }}"
+
+    - name: "Setup: static hosts"
+      when: _prereq_static_hosts is defined and (_prereq_static_hosts | length) > 0
+      ansible.builtin.include_role:
+        name: aap_static_hosts
+      vars:
+        aap_static_hosts: "{{ _prereq_static_hosts }}"
+
+    - name: "Setup: job templates"
+      when: _prereq_job_templates is defined and (_prereq_job_templates | length) > 0
+      ansible.builtin.include_role:
+        name: aap_job_templates
+      vars:
+        aap_job_templates: "{{ _prereq_job_templates }}"
+
+    # ── Target role ─────────────────────────────────────────────────────
+
+    - name: "Test role: {{ role_name }}"
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+
+    # ── Cleanup prerequisites (reverse dependency order) ────────────────
+
+    - name: "Cleanup: job templates"
+      when: _cleanup_job_templates is defined and (_cleanup_job_templates | length) > 0
+      ansible.builtin.include_role:
+        name: aap_job_templates
+      vars:
+        aap_job_templates: "{{ _cleanup_job_templates }}"
+
+    - name: "Cleanup: static hosts"
+      when: _cleanup_static_hosts is defined and (_cleanup_static_hosts | length) > 0
+      ansible.builtin.include_role:
+        name: aap_static_hosts
+      vars:
+        aap_static_hosts: "{{ _cleanup_static_hosts }}"
+
+    - name: "Cleanup: role definitions"
+      when: _cleanup_role_definitions is defined and (_cleanup_role_definitions | length) > 0
+      ansible.builtin.include_role:
+        name: aap_role_definitions
+      vars:
+        aap_role_definitions: "{{ _cleanup_role_definitions }}"
+
+    - name: "Cleanup: users"
+      when: _cleanup_users is defined and (_cleanup_users | length) > 0
+      ansible.builtin.include_role:
+        name: aap_users
+      vars:
+        aap_users: "{{ _cleanup_users }}"
+
+    - name: "Cleanup: teams"
+      when: _cleanup_teams is defined and (_cleanup_teams | length) > 0
+      ansible.builtin.include_role:
+        name: aap_teams
+      vars:
+        aap_teams: "{{ _cleanup_teams }}"
+
+    - name: "Cleanup: projects"
+      when: _cleanup_projects is defined and (_cleanup_projects | length) > 0
+      ansible.builtin.include_role:
+        name: aap_projects
+      vars:
+        aap_projects: "{{ _cleanup_projects }}"
+
+    - name: "Cleanup: inventories"
+      when: _cleanup_inventories is defined and (_cleanup_inventories | length) > 0
+      ansible.builtin.include_role:
+        name: aap_inventories
+      vars:
+        aap_inventories: "{{ _cleanup_inventories }}"
+
+    - name: "Cleanup: authenticators"
+      when: _cleanup_authenticators is defined and (_cleanup_authenticators | length) > 0
+      ansible.builtin.include_role:
+        name: aap_authenticators
+      vars:
+        aap_authenticators: "{{ _cleanup_authenticators }}"
+
+    - name: "Cleanup: credentials"
+      when: _cleanup_credentials is defined and (_cleanup_credentials | length) > 0
+      ansible.builtin.include_role:
+        name: aap_credentials
+      vars:
+        aap_credentials: "{{ _cleanup_credentials }}"
+
+    - name: "Cleanup: credential types"
+      when: _cleanup_credential_types is defined and (_cleanup_credential_types | length) > 0
+      ansible.builtin.include_role:
+        name: aap_credential_types
+      vars:
+        aap_credential_types: "{{ _cleanup_credential_types }}"
+
+    - name: "Cleanup: organizations"
+      when: _cleanup_organizations is defined and (_cleanup_organizations | length) > 0
+      ansible.builtin.include_role:
+        name: aap_organizations
+      vars:
+        aap_organizations: "{{ _cleanup_organizations }}"

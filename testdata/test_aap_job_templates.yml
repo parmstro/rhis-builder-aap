@@ -8,23 +8,19 @@
 # Prerequisites:
 #   - AAP gateway must be accessible
 #   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
-#   - A project named "Demo Project" must exist (or run test_aap_projects.yml first)
-#   - An inventory named "Demo Inventory" must exist (or run test_aap_inventories.yml first)
-#   - Machine credentials must be available
+#   - A project named "Demo Project" must exist (AAP default)
+#   - An inventory named "Demo Inventory" must exist (AAP default)
+#   - A credential named "Demo Credential" must exist (AAP default)
 #
 # Test scenarios:
 #   1. Creates a simple job template using the Demo Project
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Templates shows "TestJobTemplate"
-#   - Template is linked to correct project, inventory, and credentials
-#   - Template can be launched successfully
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test job template (cleanup)
 
 aap_validate_certs: true
 
 aap_job_templates:
+  # --- Create ---
   - name: "TestJobTemplate"
     description: "Test job template - safe to delete"
     organization: "Default"
@@ -34,5 +30,9 @@ aap_job_templates:
     credentials:
       - "Demo Credential"
     state: present
+  # --- Cleanup ---
+  - name: "TestJobTemplate"
+    organization: "Default"
+    state: absent
 
 ...

@@ -13,15 +13,12 @@
 # Test scenarios:
 #   1. Creates an LDAP authenticator with minimal configuration
 #   2. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Gateway UI > Authentication > Authenticators shows the entry
-#   - Authenticator is enabled and type is correct
-#   - Run again to verify idempotency (no changes on second run)
+#   3. Deletes the test authenticator (cleanup)
 
 aap_validate_certs: true
 
 aap_authenticators:
+  # --- Create ---
   - name: "TestLDAPAuth"
     type: "ansible_base.authentication.authenticator_plugins.ldap"
     enabled: false
@@ -35,5 +32,8 @@ aap_authenticators:
         - "SCOPE_SUBTREE"
         - "(uid=%(user)s)"
     no_log: false
+  # --- Cleanup ---
+  - name: "TestLDAPAuth"
+    state: absent
 
 ...

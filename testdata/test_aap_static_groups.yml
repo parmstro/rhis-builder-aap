@@ -1,29 +1,45 @@
 ---
 # Test data for AAP static groups role
-# Usage: ansible-playbook run_role.yml \
+# Usage: ansible-playbook run_test.yml \
 #        -e role_name=aap_static_groups \
-#        -e vars_path=testdata/test_aap_static_groups.yml \
-#        -e vault_path=<path_to_vault>
+#        -e test_data=testdata/test_aap_static_groups.yml \
+#        -e vault_dir=<path_to_vault>
 #
-# Prerequisites:
-#   - AAP gateway must be accessible
-#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
-#   - An inventory named "TestInventory" must exist (run test_aap_inventories.yml first)
-#   - Static hosts from test_aap_static_hosts.yml should exist for host membership
+# Prerequisites are created and cleaned up automatically by run_test.yml.
 #
 # Test scenarios:
-#   1. Creates a static group with host membership
-#   2. Creates a parent group with child group membership
-#   3. Run again to verify idempotency
-#
-# Verify:
-#   - AAP Controller UI > Inventories > TestInventory > Groups shows the entries
-#   - Group membership and hierarchy are correct
-#   - Run again to verify idempotency (no changes on second run)
+#   1. Creates prerequisite inventory and hosts
+#   2. Creates a static group with host membership
+#   3. Creates a parent group with child group membership
+#   4. Run again to verify idempotency
+#   5. Deletes both groups, then hosts, then inventory
 
 aap_validate_certs: true
 
+# ── Prerequisites ───────────────────────────────────────────────────
+
+_prereq_inventories:
+  - name: "TestInventory"
+    organization: "Default"
+
+_prereq_static_hosts:
+  - name: "testhost01.example.ca"
+    description: "Prerequisite host for group test"
+    inventory: "TestInventory"
+    enabled: true
+    variables:
+      ansible_host: "192.168.140.100"
+  - name: "testhost02.example.ca"
+    description: "Prerequisite host for group test"
+    inventory: "TestInventory"
+    enabled: true
+    variables:
+      ansible_host: "192.168.140.101"
+
+# ── Target role test data ───────────────────────────────────────────
+
 aap_static_groups:
+  # --- Create ---
   - name: "test_webservers"
     description: "Test webserver group - safe to delete"
     inventory: "TestInventory"
@@ -37,5 +53,26 @@ aap_static_groups:
     state: present
     children:
       - "test_webservers"
+  # --- Cleanup (parent first, then child) ---
+  - name: "test_all_servers"
+    inventory: "TestInventory"
+    state: absent
+  - name: "test_webservers"
+    inventory: "TestInventory"
+    state: absent
+
+# ── Prerequisite cleanup (reverse order) ────────────────────────────
+
+_cleanup_static_hosts:
+  - name: "testhost02.example.ca"
+    inventory: "TestInventory"
+    state: absent
+  - name: "testhost01.example.ca"
+    inventory: "TestInventory"
+    state: absent
+
+_cleanup_inventories:
+  - name: "TestInventory"
+    state: absent
 
 ...

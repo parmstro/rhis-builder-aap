@@ -14,9 +14,8 @@
 #   2. Applies a settings dict (UI customization)
 #   3. Run again to verify idempotency
 #
-# Verify:
-#   - AAP Controller UI > Settings reflects the updated values
-#   - Run again to verify idempotency (no changes on second run)
+# Note: Settings do not support state: absent. They are key/value pairs
+#       that can only be set or reset to defaults manually.
 
 aap_validate_certs: true
 
