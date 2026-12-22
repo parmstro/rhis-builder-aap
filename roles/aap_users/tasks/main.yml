@@ -1,0 +1,10 @@
+---
+# Configure AAP users
+
+- name: "Add the users to the controller"
+  when: aap_users is defined and (aap_users | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_user.yml"
+  loop: "{{ aap_users }}"
+  loop_control:
+    loop_var: aap_user
+  no_log: true

@@ -1,0 +1,10 @@
+---
+# Configure AAP credential input sources
+
+- name: "Add the credential input sources to the controller"
+  when: aap_credential_input_sources is defined and (aap_credential_input_sources | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_credential_input_source.yml"
+  loop: "{{ aap_credential_input_sources }}"
+  loop_control:
+    loop_var: aap_credential_input_source
+  no_log: true

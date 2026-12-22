@@ -1,0 +1,37 @@
+---
+# Test data for AAP inventories role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=aap_inventories \
+#        -e vars_path=testdata/test_aap_inventories.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - Default organization must exist
+#
+# Test scenarios:
+#   1. Creates a standard inventory
+#   2. Creates a smart inventory with host filter
+#   3. Run again to verify idempotency
+#
+# Verify:
+#   - AAP Controller UI > Inventories shows "TestInventory" and "TestSmartInventory"
+#   - Smart inventory has the correct host filter
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+aap_inventories:
+  - name: "TestInventory"
+    description: "Test inventory - safe to delete"
+    organization: "Default"
+    state: present
+  - name: "TestSmartInventory"
+    description: "Test smart inventory - safe to delete"
+    organization: "Default"
+    kind: "smart"
+    host_filter: "name__icontains=test"
+    state: present
+
+...

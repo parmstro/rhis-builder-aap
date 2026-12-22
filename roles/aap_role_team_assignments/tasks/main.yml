@@ -1,0 +1,10 @@
+---
+# Configure AAP role team assignments
+
+- name: "Add the role team assignments to the controller"
+  when: aap_role_team_assignments is defined and (aap_role_team_assignments | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_role_team_assignment.yml"
+  loop: "{{ aap_role_team_assignments }}"
+  loop_control:
+    loop_var: aap_role_team_assignment
+  no_log: true

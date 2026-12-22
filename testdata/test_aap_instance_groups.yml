@@ -1,0 +1,31 @@
+---
+# Test data for AAP instance groups role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=aap_instance_groups \
+#        -e vars_path=testdata/test_aap_instance_groups.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#
+# Test scenarios:
+#   1. Creates an instance group for workload isolation
+#   2. Run again to verify idempotency
+#
+# Verify:
+#   - AAP Controller UI > Instance Groups shows "TestInstanceGroup"
+#   - Policy settings (minimum, percentage) are correct
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+aap_instance_groups:
+  - name: "TestInstanceGroup"
+    state: present
+    policy_instance_minimum: 0
+    policy_instance_percentage: 0
+    max_concurrent_jobs: 0
+    max_forks: 0
+
+...

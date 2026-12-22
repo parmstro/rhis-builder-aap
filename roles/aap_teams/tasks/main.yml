@@ -1,0 +1,10 @@
+---
+# Configure AAP teams
+
+- name: "Add the teams to the controller"
+  when: aap_teams is defined and (aap_teams | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_team.yml"
+  loop: "{{ aap_teams }}"
+  loop_control:
+    loop_var: aap_team
+  no_log: true

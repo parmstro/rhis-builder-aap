@@ -1,0 +1,30 @@
+---
+# Test data for AAP teams role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=aap_teams \
+#        -e vars_path=testdata/test_aap_teams.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - Default organization must exist
+#
+# Test scenarios:
+#   1. Creates a team in the Default organization
+#   2. Run again to verify idempotency
+#
+# Verify:
+#   - AAP Controller UI > Teams shows "TestTeam"
+#   - Team is associated with the Default organization
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+aap_teams:
+  - name: "TestTeam"
+    description: "Test team - safe to delete"
+    organization: "Default"
+    state: present
+
+...

@@ -1,0 +1,14 @@
+---
+# Ensure a role definition exists on the controller
+
+- name: "Ensure role definition {{ aap_role_definition.name }} is {{ aap_role_definition.state | default('present') }}" # noqa: name[template]
+  ansible.controller.role_definition:
+    controller_host: "{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
+    content_type: "{{ aap_role_definition.content_type }}"
+    description: "{{ aap_role_definition.description | default(omit) }}"
+    name: "{{ aap_role_definition.name }}"
+    permissions: "{{ aap_role_definition.permissions }}"
+    state: "{{ aap_role_definition.state | default('present') }}"
+    validate_certs: "{{ aap_validate_certs | default(true) }}"

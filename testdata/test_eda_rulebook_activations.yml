@@ -1,0 +1,39 @@
+---
+# Test data for EDA rulebook activations role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=eda_rulebook_activations \
+#        -e vars_path=testdata/test_eda_rulebook_activations.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - EDA Controller must be deployed (part of AAP 2.5+)
+#   - An EDA project must exist with rulebooks (run test_eda_projects.yml first)
+#   - An EDA credential must exist (run test_eda_credentials.yml first)
+#   - A default decision environment must exist
+#
+# Test scenarios:
+#   1. Creates an EDA rulebook activation (disabled for safety)
+#   2. Run again to verify idempotency
+#
+# Verify:
+#   - EDA Controller UI > Rulebook Activations shows "TestRulebookActivation"
+#   - Activation is in "Disabled" state
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+eda_rulebook_activations:
+  - name: "TestRulebookActivation"
+    description: "Test rulebook activation - safe to delete"
+    project: "test-eda-project"
+    rulebook: "hello_echo.yml"
+    decision_environment: "Default Decision Environment"
+    eda_credential: "Test EDA Credential"
+    restart_policy: "on-failure"
+    enabled: false
+    extra_var:
+      test_var: "test_value"
+
+...

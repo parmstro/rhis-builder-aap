@@ -1,0 +1,31 @@
+---
+# Test data for EDA decision environments role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=eda_decision_environments \
+#        -e vars_path=testdata/test_eda_decision_environments.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - EDA Controller must be deployed (part of AAP 2.5+)
+#
+# Test scenarios:
+#   1. Creates a custom decision environment with a container image
+#   2. Run again to verify idempotency
+#
+# Verify:
+#   - EDA Controller UI > Decision Environments shows "TestDecisionEnvironment"
+#   - Image URL and pull policy are correct
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+eda_decision_environments:
+  - name: "TestDecisionEnvironment"
+    description: "Test decision environment - safe to delete"
+    image_url: "quay.io/ansible/ansible-rulebook:latest"
+    pull_policy: "missing"
+    state: present
+
+...

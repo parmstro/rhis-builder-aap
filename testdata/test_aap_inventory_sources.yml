@@ -1,0 +1,34 @@
+---
+# Test data for AAP inventory sources role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=aap_inventory_sources \
+#        -e vars_path=testdata/test_aap_inventory_sources.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - An inventory named "TestInventory" must exist (run test_aap_inventories.yml first)
+#   - A project named "Demo Project" or similar must exist
+#
+# Test scenarios:
+#   1. Creates an SCM-based inventory source
+#   2. Run again to verify idempotency
+#
+# Verify:
+#   - AAP Controller UI > Inventories > TestInventory > Sources shows the entry
+#   - Source type and project are correct
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+aap_inventory_sources:
+  - name: "TestSCMInventorySource"
+    description: "Test SCM inventory source - safe to delete"
+    inventory: "TestInventory"
+    source: "scm"
+    credential: "TestSCMCredential"
+    organization: "Default"
+    state: present
+
+...

@@ -100,6 +100,72 @@
         - tags_platform
         - tags_aap_organization_credentials
 
+    # Teams and Users
+    - name: "Configure AAP teams"
+      ansible.builtin.include_role:
+        name: aap_teams
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_teams
+
+    - name: "Configure AAP users"
+      ansible.builtin.include_role:
+        name: aap_users
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_users
+
+    - name: "Configure AAP labels"
+      ansible.builtin.include_role:
+        name: aap_labels
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_labels
+
+    - name: "Configure AAP instance groups"
+      ansible.builtin.include_role:
+        name: aap_instance_groups
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_instance_groups
+
+    - name: "Configure AAP credential input sources"
+      ansible.builtin.include_role:
+        name: aap_credential_input_sources
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_credential_input_sources
+
+    # RBAC
+    - name: "Configure AAP role definitions"
+      ansible.builtin.include_role:
+        name: aap_role_definitions
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_role_definitions
+
+    - name: "Configure AAP role team assignments"
+      ansible.builtin.include_role:
+        name: aap_role_team_assignments
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_role_team_assignments
+
+    - name: "Configure AAP role user assignments"
+      ansible.builtin.include_role:
+        name: aap_role_user_assignments
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_aap_role_user_assignments
+
     # Inventory
     - name: "Configure AAP inventories"
       ansible.builtin.include_role:
@@ -182,6 +248,14 @@
         - tags_phase_4
         - tags_platform
         - tags_eda_credentials
+
+    - name: "Configure EDA decision environments"
+      ansible.builtin.include_role:
+        name: eda_decision_environments
+      tags:
+        - tags_phase_4
+        - tags_platform
+        - tags_eda_decision_environments
 
     - name: "Configure EDA projects"
       ansible.builtin.include_role:

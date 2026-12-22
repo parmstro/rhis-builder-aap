@@ -1,0 +1,10 @@
+---
+# Configure AAP instance groups
+
+- name: "Add the instance groups to the controller"
+  when: aap_instance_groups is defined and (aap_instance_groups | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_instance_group.yml"
+  loop: "{{ aap_instance_groups }}"
+  loop_control:
+    loop_var: aap_instance_group
+  no_log: true

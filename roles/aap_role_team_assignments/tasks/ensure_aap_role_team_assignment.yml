@@ -1,0 +1,14 @@
+---
+# Ensure a role team assignment exists on the controller
+
+- name: "Ensure role {{ aap_role_team_assignment.role_definition }} assigned to team {{ aap_role_team_assignment.team }}" # noqa: name[template]
+  ansible.controller.role_team_assignment:
+    controller_host: "{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
+    object_ansible_id: "{{ aap_role_team_assignment.object_ansible_id | default(omit) }}"
+    object_id: "{{ aap_role_team_assignment.object_id | default(omit) }}"
+    role_definition: "{{ aap_role_team_assignment.role_definition }}"
+    state: "{{ aap_role_team_assignment.state | default('present') }}"
+    team: "{{ aap_role_team_assignment.team | default(omit) }}"
+    validate_certs: "{{ aap_validate_certs | default(true) }}"

@@ -1,0 +1,41 @@
+---
+# Test data for AAP static groups role
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=aap_static_groups \
+#        -e vars_path=testdata/test_aap_static_groups.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Prerequisites:
+#   - AAP gateway must be accessible
+#   - aap_gateway_host, aap_platform_username, aap_platform_password must be set
+#   - An inventory named "TestInventory" must exist (run test_aap_inventories.yml first)
+#   - Static hosts from test_aap_static_hosts.yml should exist for host membership
+#
+# Test scenarios:
+#   1. Creates a static group with host membership
+#   2. Creates a parent group with child group membership
+#   3. Run again to verify idempotency
+#
+# Verify:
+#   - AAP Controller UI > Inventories > TestInventory > Groups shows the entries
+#   - Group membership and hierarchy are correct
+#   - Run again to verify idempotency (no changes on second run)
+
+aap_validate_certs: true
+
+aap_static_groups:
+  - name: "test_webservers"
+    description: "Test webserver group - safe to delete"
+    inventory: "TestInventory"
+    state: present
+    hosts:
+      - "testhost01.example.ca"
+      - "testhost02.example.ca"
+  - name: "test_all_servers"
+    description: "Test parent group - safe to delete"
+    inventory: "TestInventory"
+    state: present
+    children:
+      - "test_webservers"
+
+...

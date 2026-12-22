@@ -1,7 +1,7 @@
 ---
 # Test data for AAP schedule tasks
-# Usage: ansible-playbook run_role_task.yml \
-#        -e role_name=platform_post -e task_name=add_aap_schedules \
+# Usage: ansible-playbook run_role.yml \
+#        -e role_name=aap_schedules \
 #        -e vars_path=testdata/test_aap_schedules.yml \
 #        -e vault_path=<path_to_vault>
 #

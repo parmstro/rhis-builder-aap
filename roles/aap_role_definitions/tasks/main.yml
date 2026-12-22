@@ -1,0 +1,10 @@
+---
+# Configure AAP role definitions
+
+- name: "Add the role definitions to the controller"
+  when: aap_role_definitions is defined and (aap_role_definitions | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_role_definition.yml"
+  loop: "{{ aap_role_definitions }}"
+  loop_control:
+    loop_var: aap_role_definition
+  no_log: true

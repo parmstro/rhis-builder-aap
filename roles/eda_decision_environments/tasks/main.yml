@@ -1,0 +1,10 @@
+---
+# Configure EDA decision environments
+
+- name: "Add the decision environments to EDA"
+  when: eda_decision_environments is defined and (eda_decision_environments | length) > 0
+  ansible.builtin.include_tasks: "ensure_eda_decision_environment.yml"
+  loop: "{{ eda_decision_environments }}"
+  loop_control:
+    loop_var: eda_decision_environment
+  no_log: true

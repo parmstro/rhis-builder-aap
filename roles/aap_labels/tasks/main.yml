@@ -1,0 +1,10 @@
+---
+# Configure AAP labels
+
+- name: "Add the labels to the controller"
+  when: aap_labels is defined and (aap_labels | length) > 0
+  ansible.builtin.include_tasks: "ensure_aap_label.yml"
+  loop: "{{ aap_labels }}"
+  loop_control:
+    loop_var: aap_label
+  no_log: true

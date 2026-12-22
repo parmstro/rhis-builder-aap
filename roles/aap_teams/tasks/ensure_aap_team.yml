@@ -1,0 +1,14 @@
+---
+# Ensure a team exists on the controller
+
+- name: "Ensure team {{ aap_team.name }} is {{ aap_team.state | default('present') }}" # noqa: name[template]
+  ansible.controller.team:
+    controller_host: "{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
+    description: "{{ aap_team.description | default(omit) }}"
+    name: "{{ aap_team.name }}"
+    new_name: "{{ aap_team.new_name | default(omit) }}"
+    organization: "{{ aap_team.organization }}"
+    state: "{{ aap_team.state | default('present') }}"
+    validate_certs: "{{ aap_validate_certs | default(true) }}"

@@ -1,0 +1,17 @@
+---
+# Ensure a decision environment exists on the EDA controller
+
+- name: "Ensure decision environment {{ eda_decision_environment.name }} is {{ eda_decision_environment.state | default('present') }}" # noqa: name[template]
+  ansible.eda.decision_environment:
+    controller_host: "https://{{ aap_gateway_host }}"
+    controller_username: "{{ aap_platform_username }}"
+    controller_password: "{{ aap_platform_password }}"
+    credential: "{{ eda_decision_environment.credential | default(omit) }}"
+    description: "{{ eda_decision_environment.description | default(omit) }}"
+    image_url: "{{ eda_decision_environment.image_url | default(omit) }}"
+    name: "{{ eda_decision_environment.name }}"
+    new_name: "{{ eda_decision_environment.new_name | default(omit) }}"
+    organization_name: "{{ eda_decision_environment.organization | default(omit) }}"
+    pull_policy: "{{ eda_decision_environment.pull_policy | default(omit) }}"
+    state: "{{ eda_decision_environment.state | default('present') }}"
+    validate_certs: "{{ aap_validate_certs | default(true) }}"
